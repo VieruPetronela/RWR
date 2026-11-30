@@ -53,31 +53,6 @@ In standard telecommunications operations, Customer Incident (CI) resolution beg
 
 To quantify the severity of this friction from the subscriber perspective, a structured empirical study was conducted across 50 active mobile subscribers spanning five age brackets (with 64\% aged 18--25, 12\% aged 26--30, 12\% aged 31--45, and 12\% above 45). As illustrated in Fig.~1, 74\% of respondents reported that filing a network complaint required navigating an in-app chatbot or web form followed by mandatory call-center telephone confirmation, while 24\% relied exclusively on call centers. On a 1-to-10 satisfaction scale, zero respondents rated their service provider's complaint handling above 6, with a sample mean of 3.74 (SD = 1.29) and a modal rating of 4. Crucially, 74\% of surveyed subscribers (95\% CI: [60.4\%, 84.1\%])---and 78\% of the 18--25 cohort---confirmed experiencing persistent network degradation over the preceding 12 months without filing a report solely due to the cumbersome complaint workflow, creating a severe dark-data blind spot for operators.
 
-<<<<<<< Updated upstream
-\begin{figure}[!t]
-  \centering
-  \figureplaceholder{Image}
-  \caption{Age distribution of survey respondents.}
-  \label{fig:age-distribution}
-\end{figure}
-
-\begin{figure}[!t]
-  \centering
-  \figureplaceholder{Image}
-  \caption{Customer complaint processes reported by respondents.}
-  \label{fig:complaint-process}
-\end{figure}
-
-\begin{figure}[!t]
-  \centering
-  \figureplaceholder{Image}
-  \caption{Respondents' satisfaction ratings for existing operator communication.}
-  \label{fig:satisfaction}
-\end{figure}
-
-\section{Architecture and GUI Use Cases}
-TeleQoS is organized around three modules: sign-in and sign-up, the main application, and complaint reporting. Its user-facing use cases include:
-=======
 \par\noindent
 \begin{minipage}{\columnwidth}
 \centering
@@ -90,7 +65,6 @@ TeleQoS is organized around three modules: sign-in and sign-up, the main applica
 This paper presents an evolved, dual-role architectural realization of the TeleQoS platform that resolves both subscriber-side reporting friction and operator-side field diagnostic bottlenecks. Extending the foundational TeleQoS Android application---which introduced automated UE telemetry capture, OpenCellID tower triangulation, Timing Advance (TA) range visualization, and pre-formatted SLA reporting---this work incorporates a complete cloud-connected Remote Drive-Testing and Cross-Route Comparative Analytics ecosystem for NPA engineers. Specifically, this research addresses three central questions: (RQ1) How can commodity Android UEs capture and georeference 3GPP physical-layer radio parameters and active QoS metrics without root privileges or specialized RF hardware? (RQ2) How can subscriber incident reporting and remote engineering drive-testing be unified within a single role-gated edge-to-cloud architecture? (RQ3) How can spatially aligned cross-route telemetry diffing isolate handover shifts and abnormal call releases more effectively than conventional aggregate KPIs?
 
 The primary contributions of this paper are fourfold:
->>>>>>> Stashed changes
 \begin{itemize}
 \item \textbf{Dual-Role Edge-to-Cloud Architecture:} Unifies a consumer-grade self-service QoS diagnostic and structured complaint reporting client with a configurable remote drive-testing probe and real-time NPA web console under a single role-based identity framework.
 \item \textbf{Configurable Active-Passive Telemetry Acquisition:} Combines passive 3GPP physical-layer extraction (RSRP, RSRQ, RSSI, SINR, Cell ID, PCI/PSC, LAC/TAC, ARFCN, TA) and dual-SIM state monitoring with scheduled active throughput, round-trip latency, and automated voice-call stability tests.
@@ -98,30 +72,12 @@ The primary contributions of this paper are fourfold:
 \item \textbf{Cross-Route Comparative Diffing Engine:} Aligns multiple drive-test sessions over identical geographic trajectories to automatically isolate handover boundary shifts, abnormal call releases, and inter-device or pre/post-optimization radio deltas.
 \end{itemize}
 
-<<<<<<< Updated upstream
-\begin{figure}[!t]
-  \centering
-  \figureplaceholder{Image}
-  \caption{Application structure and module flow.}
-  \label{fig:application-structure}
-\end{figure}
-=======
 The remainder of this paper is organized as follows. Section~II reviews related commercial and academic mobile network diagnostic tools and identifies the research gap. Section~III details the three-tier system architecture and dual-role operational workflows. Section~IV describes the technological stack, 3GPP radio equations, and spatial-temporal route alignment methodology. Section~V presents experimental validation across multi-vendor hardware and comparative route scenarios, and Section~VI concludes with future research directions.
->>>>>>> Stashed changes
 
 \section{State of the Art}
 Existing mobile network measurement solutions fall into three primary categories: consumer-oriented radio monitors, crowdsourced coverage aggregators, and enterprise drive-test suites. Consumer utilities such as LTE Discovery and NetMonster expose local cellular parameters via Android telephony APIs and offer basic neighboring-cell lists \cite{androidTelephony}. However, they operate strictly as standalone local viewers: they lack integrated operator ticketing pipelines, provide limited multi-SIM parity, and do not stream live telemetry to engineering consoles. Furthermore, empirical inspections confirm that consumer tools frequently miscalculate LTE Timing Advance concentric radii or fail to map serving tower positions accurately when cell identity fields are partially masked.
 
-<<<<<<< Updated upstream
-\begin{figure}[!t]
-  \centering
-  \figureplaceholder{Image}
-  \caption{Map tab with cellular-tower estimates and TA-radius overlays.}
-  \label{fig:map-tab}
-\end{figure}
-=======
 Crowdsourced platforms such as OpenSignal and nPerf aggregate anonymized throughput and coverage samples across large user bases to render macroscopic heatmaps. While valuable for benchmarking national operators, these platforms abstract away granular 3GPP cell-identity codes (e.g., PCI, TAC, ARFCN, Timing Advance) required by NPA engineers to pinpoint localized sector faults or PCI collisions, and they offer no mechanism for individual subscribers to dispatch authenticated incident reports.
->>>>>>> Stashed changes
 
 Conversely, professional engineering tools such as G-NetTrack Pro and commercial drive-test scanners (e.g., TEMS Investigation) support scripted voice/data sequences and detailed RF logging. Nevertheless, G-NetTrack Pro relies primarily on local device log storage requiring manual post-drive file extraction and external GIS post-processing, and exhibits known reporting anomalies under 4G--5G EN-DC dual connectivity where VoLTE voice and 5G NR data bearers split. Commercial drive-test rigs incur prohibitive hardware licensing costs, precluding agile, on-demand troubleshooting. Thus, a clear gap exists for an unrooted, dual-role mobile telemetry platform that bridges subscriber-initiated SLA reporting with real-time, cloud-synchronized engineering drive-testing and automated cross-route comparative diagnostics. Table~I contrasts TeleQoS against representative state-of-the-art tools across key functional dimensions.
 
