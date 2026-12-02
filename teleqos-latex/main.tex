@@ -1,9 +1,9 @@
 \documentclass[conference]{IEEEtran}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage[english]{babel}
 
-\usepackage{amsmath, amssymb}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{array}
@@ -23,7 +23,7 @@
 
 \begin{document}
 
-\title{TeleQoS: A Dual-Role Mobile Telemetry and Real-Time Drive-Testing Platform for End-User QoE Reporting and Cross-Route Network Diagnostics}
+\title{TeleQoS: A Dual-Role Mobile Telemetry and Real-Time Drive-Testing Platform for End-User Quality of Experience Reporting and Cross-Route Network Diagnostics}
 
 \author{\IEEEauthorblockN{Petronela Vieru}
 \IEEEauthorblockA{\textit{Department of Computers and Information Technology} \\
@@ -34,7 +34,7 @@ petronela.vieru@cs.upt.ro}}
 \maketitle
 
 \begin{abstract}
-Mobile network operators face persistent operational latency when diagnosing subscriber-reported quality of service degradation, primarily because customer incident workflows rely on subjective call-center descriptions rather than user equipment radio telemetry, while conventional field drive-testing requires costly dedicated hardware and post-processing. Building upon the foundational TeleQoS mobile telemetry client, this paper presents an evolved, dual-role Android and cloud analytics architecture that unifies subscriber self-reporting with real-time remote drive-testing and comparative route diagnostics. On the mobile edge, the unrooted Android client extracts 3GPP physical-layer radio parameters, dual-SIM subscription states, fused satellite positioning, and serving cell tower triangulation via the OpenCellID database, while executing configurable active throughput, latency, and automated voice-call test campaigns. Telemetry streams are ingested into a role-gated cloud analytics backend that powers a real-time web console for Network Performance Analysis engineers, featuring live breadcrumb map tracking, point-and-click spatial Key Performance Indicator (KPI) inspection, and automated cross-route comparative diffing to isolate handover shifts, radio link failures, and multi-device discrepancies. Empirical survey findings ($N=50$) and physical field validation across four heterogeneous Android devices confirm that decoupling diagnostics from manual call-center triage bridges the end-user observability gap and isolates localized spatial-temporal radio anomalies obscured by aggregate cell counters.
+Mobile network operators face persistent operational latency when diagnosing subscriber-reported quality of service degradation, primarily because customer incident workflows rely on subjective call-center descriptions rather than user equipment radio telemetry, while conventional field drive-testing requires costly dedicated hardware and post-processing. Building upon the foundational TeleQoS mobile telemetry client, this paper presents an evolved, dual-role Android and cloud analytics architecture that unifies subscriber self-reporting with real-time remote drive-testing and comparative route diagnostics. On the mobile edge, the unrooted Android client extracts 3GPP physical-layer radio parameters, dual-SIM subscription states, fused satellite positioning, and serving cell tower triangulation via the OpenCellID database, while executing configurable active throughput, latency, and automated voice-call test campaigns. Telemetry streams are ingested into a role-gated cloud analytics backend that powers a real-time web console for Network Performance Analysis engineers, featuring live breadcrumb map tracking, point-and-click spatial Key Performance Indicator (KPI) inspection, and automated cross-route comparative diffing to isolate handover shifts, radio link failures, and multi-device discrepancies. Empirical survey findings across 50 respondents and physical field validation across four heterogeneous Android devices confirm that decoupling diagnostics from manual call-center triage bridges the end-user observability gap and isolates localized spatial-temporal radio anomalies obscured by aggregate cell counters.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -42,32 +42,32 @@ Android mobile telemetry, cellular drive-testing, cross-route comparative analys
 \end{IEEEkeywords}
 
 \section{Introduction}
-The rapid densification of heterogeneous cellular infrastructures spanning 2G (GSM), 3G (UMTS), 4G (LTE), and 5G New Radio (NR) has elevated subscriber expectations regarding ubiquitous coverage, low-latency packet delivery, and uninterrupted voice mobility. Despite significant investments in Radio Access Network (RAN) infrastructure, a structural observability gap persists between aggregate network-side Key Performance Indicators (KPIs) collected at Base Transceiver Stations (BTS), eNodeBs, or gNodeBs, and the localized radio conditions experienced by User Equipment (UE) at the cell edge or inside complex urban environments \cite{trentea2022}.
+The rapid densification of heterogeneous cellular infrastructures spanning 2G Global System for Mobile Communications (GSM), 3G Universal Mobile Telecommunications System (UMTS), 4G Long-Term Evolution (LTE), and 5G New Radio (NR) has elevated subscriber expectations regarding ubiquitous coverage, low-latency packet delivery, and uninterrupted voice mobility. Despite significant investments in Radio Access Network (RAN) infrastructure, a structural observability gap persists between aggregate network-side Key Performance Indicators (KPIs) collected at Base Transceiver Stations (BTS), evolved NodeBs (eNodeBs), or next-generation NodeBs (gNodeBs), and the localized radio conditions experienced by User Equipment (UE) at the cell edge or inside complex urban environments \cite{trentea2022}.
 
-In standard telecommunications operations, Customer Incident (CI) resolution begins when an aggrieved subscriber contacts a call center or interacts with a scripted chatbot to report dropped calls, coverage loss, or throughput degradation. Support agents record qualitative symptoms, device models, and street addresses, and subsequently attempt to infer the serving radio cell before escalating the ticket to Network Performance Analysis (NPA) engineers. Because dense urban macro- and micro-cell deployments exhibit overlapping coverage footprints, address-based cell inference frequently misidentifies the serving sector. NPA teams must then schedule multi-day cell traces or dispatch specialized drive-test vehicles equipped with proprietary RF scanners, delaying resolution beyond regulatory Service Level Agreement (SLA) windows such as the two-working-day urgent resolution benchmark mandated by industry standards \cite{acma2018}.
+In standard telecommunications operations, Customer Incident (CI) resolution begins when an aggrieved subscriber contacts a call center or interacts with a scripted chatbot to report dropped calls, coverage loss, or throughput degradation. Support agents record qualitative symptoms, device models, and street addresses, and subsequently attempt to infer the serving radio cell before escalating the ticket to Network Performance Analysis (NPA) engineers. Because dense urban macro- and micro-cell deployments exhibit overlapping coverage footprints, address-based cell inference frequently misidentifies the serving sector. NPA teams must then schedule multi-day cell traces or dispatch specialized drive-test vehicles equipped with proprietary Radio Frequency (RF) scanners, delaying resolution beyond regulatory Service Level Agreement (SLA) windows such as the two-working-day urgent resolution benchmark mandated by industry standards \cite{acma2018}.
 
-To quantify the severity of this friction from the subscriber perspective, a structured convenience-sampled empirical survey was conducted across $N=50$ active mobile subscribers in Romania spanning five age brackets (64\% aged 18--25, 12\% aged 26--30, 12\% aged 31--45, and 12\% above 45). As illustrated in Fig.~\ref{fig:survey}, 74\% of respondents reported that filing a network complaint required navigating an in-app chatbot or web form followed by mandatory call-center telephone confirmation, while 24\% relied exclusively on call centers. On a 1-to-10 satisfaction scale, zero respondents rated their service provider's complaint handling above 6, with a sample mean of $3.74$ ($\text{SD}=1.29$) and a modal rating of 4. Crucially, 74\% of surveyed subscribers (95\% Wilson CI: $[60.4\%, 84.1\%]$)---and 78\% of the 18--25 cohort---confirmed experiencing persistent network degradation over the preceding 12 months without filing a report solely due to the cumbersome complaint workflow, creating a severe dark-data blind spot for operators.
+To quantify the severity of this friction from the subscriber perspective, a structured convenience-sampled empirical survey was conducted across $N=50$ active mobile subscribers in Romania spanning five age brackets (64\% aged 18--25, 12\% aged 26--30, 12\% aged 31--45, and 12\% above 45). As illustrated in Fig.~\ref{fig:survey}, 74\% of respondents reported that filing a network complaint required navigating an in-app chatbot or web form followed by mandatory call-center telephone confirmation, while 24\% relied exclusively on call centers. On a 1-to-10 satisfaction scale, zero respondents rated their service provider's complaint handling above 6, with a sample mean of $3.74$ (standard deviation $\text{SD}=1.29$) and a modal rating of 4. Crucially, 74\% of surveyed subscribers (95\% Wilson confidence interval: $[60.4\%, 84.1\%]$)---and 78\% of the 18--25 cohort---confirmed experiencing persistent network degradation over the preceding 12 months without filing a report solely due to the cumbersome complaint workflow, creating a severe dark-data blind spot for operators.
 
 \begin{figure}[!t]
 \centering
 \begin{tikzpicture}
 \begin{axis}[
     ybar,
-    width=0.96\columnwidth,
-    height=3.6cm,
+    width=0.95\columnwidth,
+    height=3.3cm,
     bar width=9pt,
     ymin=0, ymax=20,
     xmin=0.4, xmax=10.6,
     xtick={1,2,3,4,5,6,7,8,9,10},
     ytick={0,5,10,15,20},
-    ylabel={\scriptsize Respondents ($n$)},
-    xlabel={\scriptsize Complaint-Handling Satisfaction Rating (1 = Very Poor, 10 = Excellent)},
-    title={\scriptsize\textbf{(a) Service Provider Complaint-Handling Satisfaction ($N=50$, Mean = 3.74)}},
+    ylabel={\footnotesize Number of Respondents},
+    xlabel={\footnotesize Satisfaction Rating (1 = Very Poor, 10 = Excellent)},
+    title={\footnotesize\textbf{(a) Complaint-Handling Satisfaction ($N=50$, Mean = 3.74)}},
     ymajorgrids=true,
     grid style={dashed, gray!35},
-    tick label style={font=\scriptsize},
+    tick label style={font=\footnotesize},
     nodes near coords,
-    nodes near coords style={font=\tiny, color=navy},
+    nodes near coords style={font=\scriptsize, color=navy},
     every axis plot/.append style={fill=teal!80, draw=navy}
 ]
 \addplot coordinates {(1,3) (2,6) (3,11) (4,17) (5,9) (6,4) (7,0) (8,0) (9,0) (10,0)};
@@ -79,40 +79,40 @@ To quantify the severity of this friction from the subscriber perspective, a str
 \begin{tikzpicture}
 \begin{axis}[
     xbar,
-    width=0.96\columnwidth,
-    height=2.6cm,
+    width=0.95\columnwidth,
+    height=2.4cm,
     bar width=9pt,
     xmin=0, xmax=90,
     ymin=0.4, ymax=3.6,
     ytick={1,2,3},
     yticklabels={Unsure, No, Yes},
-    xlabel={\scriptsize Share of Respondents (\%)},
-    title={\scriptsize\textbf{(b) Unreported Degradation Due to Complaint Friction ($N=50$)}},
+    xlabel={\footnotesize Share of Respondents (\%)},
+    title={\footnotesize\textbf{(b) Unreported Degradation Due to Friction ($N=50$)}},
     xmajorgrids=true,
     grid style={dashed, gray!35},
-    tick label style={font=\scriptsize},
+    tick label style={font=\footnotesize},
     nodes near coords={\pgfmathprintnumber\pgfplotspointmeta\%},
-    nodes near coords style={font=\scriptsize, anchor=west, color=navy},
+    nodes near coords style={font=\footnotesize, anchor=west, color=navy},
     every axis plot/.append style={fill=navy!75, draw=navy}
 ]
 \addplot coordinates {(14,1) (12,2) (74,3)};
 \end{axis}
 \end{tikzpicture}
-\caption{Empirical subscriber survey results ($N=50$ active mobile users): (a) service provider complaint-handling satisfaction distribution ($\text{mean}=3.74/10$, $\text{SD}=1.29$, no score $>6$); (b) proportion of subscribers experiencing network degradation without filing a ticket due to reporting friction (74\%, 95\% CI: $[60.4\%, 84.1\%]$).}
+\caption{Empirical subscriber survey results ($N=50$ active mobile users): (a) service provider complaint-handling satisfaction distribution ($\text{mean}=3.74/10$, $\text{SD}=1.29$, no score $>6$); (b) proportion of subscribers experiencing network degradation without filing a ticket due to reporting friction (74\%, 95\% confidence interval: $[60.4\%, 84.1\%]$).}
 \label{fig:survey}
 \end{figure}
 
 While our foundational TeleQoS prototype \cite{trentea2022} established local Android telemetry extraction, OpenCellID tower triangulation, Timing Advance (TA) ring rendering, and email-based SLA reporting, it operated solely as an isolated subscriber utility without cloud synchronization, engineering drive-test orchestration, or automated multi-run route analytics. This paper extends that baseline into a complete, role-gated edge-to-cloud ecosystem for NPA engineers. Specifically, this research addresses three central questions:
 \begin{itemize}
-    \item \textbf{RQ1:} How can commodity, unrooted Android UEs reliably capture and georeference 3GPP physical-layer radio parameters and active QoS metrics without specialized RF scanner hardware?
+    \item \textbf{RQ1:} How can commodity, unrooted Android UEs reliably capture and georeference 3rd Generation Partnership Project (3GPP) physical-layer radio parameters and active Quality of Service (QoS) metrics without specialized RF scanner hardware?
     \item \textbf{RQ2:} How can subscriber incident reporting and remote engineering drive-testing be unified within a single role-gated edge-to-cloud architecture without duplicating mobile client codebases?
     \item \textbf{RQ3:} How effectively can spatially aligned cross-route telemetry diffing isolate handover boundary shifts and abnormal call releases compared to conventional aggregate cell-level KPIs?
 \end{itemize}
 
 The primary contributions of this paper are fourfold:
 \begin{enumerate}
-    \item \textbf{Dual-Role Edge-to-Cloud Architecture:} Unifies a consumer-grade self-service QoS diagnostic and structured complaint reporting client with a configurable remote drive-testing probe and real-time NPA web console under a single role-based identity framework.
-    \item \textbf{Configurable Active-Passive Telemetry Acquisition:} Combines passive 3GPP physical-layer extraction (RSRP, RSRQ, RSSI, SINR, Cell ID, PCI/PSC, LAC/TAC, ARFCN, TA) and dual-SIM state monitoring with scheduled active throughput, round-trip latency, and automated voice-call stability tests backed by local SQLite buffering.
+    \item \textbf{Dual-Role Edge-to-Cloud Architecture:} Unifies a consumer-grade self-service Quality of Experience (QoE) and QoS diagnostic and structured complaint reporting client with a configurable remote drive-testing probe and real-time NPA web console under a single role-based identity framework.
+    \item \textbf{Configurable Active-Passive Telemetry Acquisition:} Combines passive 3GPP physical-layer extraction---Reference Signal Received Power (RSRP), Reference Signal Received Quality (RSRQ), Received Signal Strength Indicator (RSSI), Signal-to-Interference-plus-Noise Ratio (SINR), Cell Identity (Cell ID), Physical Cell Identity/Primary Scrambling Code (PCI/PSC), Location/Tracking Area Code (LAC/TAC), Absolute Radio Frequency Channel Number (ARFCN), and TA---plus dual Subscriber Identity Module (dual-SIM) state monitoring with scheduled active throughput, round-trip latency, and automated voice-call stability tests backed by local SQLite buffering.
     \item \textbf{Real-Time Spatial Breadcrumb Monitoring:} Streams geo-tagged telemetry via low-latency cloud channels to an interactive engineering map featuring dynamic KPI threshold coloring, live time-series graphs, and point-and-click breadcrumb inspection.
     \item \textbf{Cross-Route Comparative Diffing Engine:} Aligns multiple drive-test sessions over identical geographic trajectories using uniform distance binning to automatically isolate handover boundary shifts, abnormal call releases, and pre/post-optimization radio deltas.
 \end{enumerate}
@@ -121,11 +121,11 @@ The remainder of this paper is organized as follows. Section~\ref{sec:sota} revi
 
 \section{State of the Art}
 \label{sec:sota}
-Existing mobile network measurement solutions fall into three primary categories: consumer-oriented radio monitors, crowdsourced coverage aggregators, and enterprise drive-test suites. Consumer utilities such as LTE Discovery and NetMonster expose local cellular parameters via standard Android telephony APIs \cite{android_telephony} and display basic neighboring-cell lists. However, they operate strictly as standalone local viewers: they lack integrated operator ticketing pipelines, provide limited multi-SIM parity, and do not stream live telemetry to engineering consoles. Furthermore, empirical inspections confirm that consumer tools frequently miscalculate LTE Timing Advance concentric radii or fail to map serving tower positions accurately when cell identity fields are partially masked.
+Existing mobile network measurement solutions fall into three primary categories: consumer-oriented radio monitors, crowdsourced coverage aggregators, and enterprise drive-test suites. Consumer utilities such as LTE Discovery and NetMonster expose local cellular parameters via standard Android telephony Application Programming Interfaces (APIs) \cite{android_telephony} and display basic neighboring-cell lists. However, they operate strictly as standalone local viewers: they lack integrated operator ticketing pipelines, provide limited multi-SIM parity, and do not stream live telemetry to engineering consoles. Furthermore, empirical inspections confirm that consumer tools frequently miscalculate LTE Timing Advance concentric radii or fail to map serving tower positions accurately when cell identity fields are partially masked.
 
 Crowdsourced platforms such as OpenSignal and nPerf, alongside academic crowdsensing frameworks like Netalyzr and Mobilyzer \cite{nikravesh2015, faggiani2014}, aggregate anonymized throughput and coverage samples across large user bases to render macroscopic heatmaps and benchmark national operators. While valuable for macro-level benchmarking, these platforms abstract away granular 3GPP cell-identity codes (e.g., PCI, TAC, ARFCN, Timing Advance) required by NPA engineers to pinpoint localized sector faults or PCI collisions, and they offer no mechanism for individual subscribers to dispatch authenticated, radio-substantiated incident reports.
 
-Conversely, professional engineering tools such as G-NetTrack Pro and commercial drive-test scanners (e.g., Keysight Nemo, Rohde \& Schwarz QualiPoc, and TEMS Investigation) support scripted voice/data sequences and detailed RF logging. Prior literature on automated drive-test analytics and Minimization of Drive Tests (MDT) \cite{3gpp_mdt, johansson2013} highlights the high operational expenditure of dedicated scanner fleets and the post-processing latency of offline log analysis. Specifically, G-NetTrack Pro relies primarily on local device log storage requiring manual post-drive file extraction and external GIS post-processing, and exhibits reporting anomalies under 4G--5G EN-DC dual connectivity where VoLTE voice and 5G NR data bearers split. Commercial drive-test rigs incur prohibitive hardware licensing costs, precluding agile, on-demand troubleshooting triggered directly by subscriber complaints.
+Conversely, professional engineering tools such as G-NetTrack Pro and commercial drive-test scanners (e.g., Keysight Nemo, Rohde \& Schwarz QualiPoc, and TEMS Investigation) support scripted voice/data sequences and detailed RF logging. Prior literature on automated drive-test analytics and Minimization of Drive Tests (MDT) \cite{3gpp_mdt, johansson2013} highlights the high operational expenditure of dedicated scanner fleets and the post-processing latency of offline log analysis. Specifically, G-NetTrack Pro relies primarily on local device log storage requiring manual post-drive file extraction and external Geographic Information System (GIS) post-processing, and exhibits reporting anomalies under 4G--5G E-UTRA--NR Dual Connectivity (EN-DC) where Voice over LTE (VoLTE) voice and 5G NR data bearers split. Commercial drive-test rigs incur prohibitive hardware licensing costs, precluding agile, on-demand troubleshooting triggered directly by subscriber complaints.
 
 Thus, a clear gap exists for an unrooted, dual-role mobile telemetry platform that bridges subscriber-initiated SLA reporting with real-time, cloud-synchronized engineering drive-testing and automated cross-route comparative diagnostics. Table~\ref{tab:sota} contrasts TeleQoS against representative state-of-the-art tools across key functional dimensions.
 
@@ -209,18 +209,18 @@ To simultaneously serve non-technical subscribers and specialized RAN engineers 
 \subsection{Tier 1: Dual-Role Android Edge Client}
 The Android client operates under two role-gated profiles determined at authentication: Subscriber Mode (\texttt{CLIENT}) and Field Engineer Mode (\texttt{NPA\_ENGINEER}), alongside an unauthenticated guest inspection mode. In Subscriber Mode, the application exposes a streamlined three-tab interface (\textit{Telecom}, \textit{Map}, and \textit{User}) designed for zero-training self-service diagnostics and automated incident reporting:
 \begin{itemize}
-    \item \textbf{Configurable Monitoring \& Telecom Dashboard:} Displays real-time GPS coordinates, positioning accuracy, reverse-geocoded street address, hardware build metadata, network connectivity state, and per-SIM subscription and serving-cell KPIs dynamically adapted for single- or dual-SIM devices.
+    \item \textbf{Configurable Monitoring \& Telecom Dashboard:} Displays real-time Global Positioning System (GPS) coordinates, positioning accuracy, reverse-geocoded street address, hardware build metadata, network connectivity state, and per-SIM subscription and serving-cell KPIs dynamically adapted for single- or dual-SIM devices.
     \item \textbf{Interactive Tower \& Timing Advance Map:} Queries the OpenCellID database using active cell identity parameters to plot serving base station coordinates and overlays concentric Timing Advance range rings, enabling users to visually verify distance to the serving sector.
-    \item \textbf{Guided SLA Complaint Reporting Module:} Pre-populates subscriber identity, verified street location, active SIM profile, and live radio measurements into a structured HTML incident report dispatched directly to the selected operator's NPA engineering queue.
+    \item \textbf{Guided SLA Complaint Reporting Module:} Pre-populates subscriber identity, verified street location, active SIM profile, and live radio measurements into a structured HyperText Markup Language (HTML) incident report dispatched directly to the selected operator's NPA engineering queue.
 \end{itemize}
 
-When authenticated with \texttt{NPA\_ENGINEER} credentials, the client unlocks the Configurable Drive-Test Campaign Scheduler. Prior to initiating a mobile field run, the engineer configures total test duration, telemetry sampling cadence (e.g., $1\text{ Hz}$), periodic active packet probes (HTTP/TCP uplink and downlink throughput, ICMP/UDP round-trip time and jitter), and automated voice-call test cycles specifying call origination intervals, call hold duration, and normal versus abnormal call termination logging. A local SQLite write-ahead buffer guarantees zero telemetry loss when traversing deep coverage holes, flushing queued JSON packets immediately upon radio re-attachment.
+When authenticated with \texttt{NPA\_ENGINEER} credentials, the client unlocks the Configurable Drive-Test Campaign Scheduler. Prior to initiating a mobile field run, the engineer configures total test duration, telemetry sampling cadence (e.g., $1\text{ Hz}$), periodic active packet probes (Hypertext Transfer Protocol/Transmission Control Protocol [HTTP/TCP] uplink and downlink throughput, Internet Control Message Protocol/User Datagram Protocol [ICMP/UDP] round-trip time [RTT] and jitter), and automated voice-call test cycles specifying call origination intervals, call hold duration, and normal versus abnormal call termination logging. A local SQLite write-ahead buffer guarantees zero telemetry loss when traversing deep coverage holes, flushing queued JavaScript Object Notation (JSON) packets immediately upon radio re-attachment.
 
 \subsection{Tier 2: Cloud Ingestion and Spatial-Temporal Analytics Core}
 The cloud backend leverages Google Firebase Authentication, Cloud Firestore, serverless Cloud Functions, and a low-latency streaming ingestion bus \cite{firebase_docs}. Role-Based Access Control (RBAC) enforced via Common Expression Language (CEL) security rules isolates subscriber records from engineering drive-test collections. During live drive tests, incoming geo-tagged telemetry frames are indexed by session ID, timestamp, device hardware profile, and Radio Access Technology (RAT), while state-machine listeners automatically tag mobility events including intra-/inter-frequency handovers (HO), RAT fallbacks (e.g., NR/LTE to UMTS/GSM), and Radio Link Failures (RLF).
 
 \subsection{Tier 3: Real-Time NPA Engineering Web Console}
-The web console provides RAN engineers with three synchronized analytical views: (1) a \textit{Live Session Selector \& Breadcrumb Map} rendering real-time vehicle trajectories colored by configurable KPI thresholds alongside a live KPI sidebar and time-series strip charts; (2) a \textit{Point-and-Click Spatial Inspector} displaying exact GPS coordinates, timestamp, Cell ID, PCI/PSC, LAC/TAC, ARFCN, RSRP/RSRQ/SINR, Timing Advance distance, UL/DL throughput, and call state for any clicked breadcrumb; and (3) a \textit{Cross-Route Comparative Console} that overlays aligned drive-test sessions to highlight handover boundary shifts and quality deltas.
+The web console provides RAN engineers with three synchronized analytical views: (1) a \textit{Live Session Selector \& Breadcrumb Map} rendering real-time vehicle trajectories colored by configurable KPI thresholds alongside a live KPI sidebar and time-series strip charts; (2) a \textit{Point-and-Click Spatial Inspector} displaying exact GPS coordinates, timestamp, Cell ID, PCI/PSC, LAC/TAC, ARFCN, RSRP/RSRQ/SINR, Timing Advance distance, uplink/downlink (UL/DL) throughput, and call state for any clicked breadcrumb; and (3) a \textit{Cross-Route Comparative Console} that overlays aligned drive-test sessions to highlight handover boundary shifts and quality deltas.
 
 \section{Implementation and Radio Methodology}
 \label{sec:method}
@@ -289,30 +289,34 @@ At runtime, \texttt{checkPermission()} enforces explicit user authorization for 
 \end{figure*}
 
 \subsection{3GPP Carrier Frequency and Timing Advance Formulation}
-To transform raw Android telephony integers into actionable RF engineering metrics, TeleQoS implements 3GPP-compliant physical-layer computations inside \texttt{CellInfoManager} and \texttt{MapFragment}. First, satellite positioning utilizes the Google Play Services \texttt{FusedLocationProviderClient} coupled with a custom \texttt{GnssStatus.Callback} listener that filters detected space vehicles by \texttt{CONSTELLATION\_GPS} and \texttt{usedInFix()} flags to ensure at least four valid satellites participate in each 3D fix. Reverse geocoding translates coordinates into street addresses via the Google Geocoder API \cite{google_maps}.
+To transform raw Android telephony integers into actionable RF engineering metrics, TeleQoS implements 3GPP-compliant physical-layer computations inside \texttt{CellInfoManager} and \texttt{MapFragment}. First, satellite positioning utilizes the Google Play Services \texttt{FusedLocationProviderClient} coupled with a custom \texttt{GnssStatus.Callback} Global Navigation Satellite System (GNSS) listener that filters detected space vehicles by \texttt{CONSTELLATION\_GPS} and \texttt{usedInFix()} flags to ensure at least four valid satellites participate in each 3D fix. Reverse geocoding translates coordinates into street addresses via the Google Geocoder API \cite{google_maps}.
 
-Second, using the Absolute Radio Frequency Channel Number (ARFCN) retrieved from \texttt{CellIdentityGsm}, \texttt{CellIdentityWcdma}, \texttt{CellIdentityLte}, or \texttt{CellIdentityNr}, the application derives exact downlink ($F_{DL}$) and uplink ($F_{UL}$) carrier frequencies (in MHz) according to 3GPP TS 36.101 \cite{3gpp_36101}:
+Second, using the ARFCN retrieved from \texttt{CellIdentityGsm}, \texttt{CellIdentityWcdma}, \texttt{CellIdentityLte}, or \texttt{CellIdentityNr}, the application derives exact downlink ($F_{DL}$) and uplink ($F_{UL}$) carrier frequencies (in MHz) according to 3GPP TS 36.101 \cite{3gpp_36101} via \eqref{eq:fdl} and \eqref{eq:ful}:
 \begin{align}
     F_{DL} &= F_{DL,\text{Low}} + 0.1\,(N_{DL} - N_{\text{Offs},DL}), \label{eq:fdl}\\
     F_{UL} &= F_{UL,\text{Low}} + 0.1\,(N_{UL} - N_{\text{Offs},UL}), \label{eq:ful}
 \end{align}
 where $N_{DL}$ and $N_{UL}$ denote the downlink and uplink ARFCN indices, $F_{DL,\text{Low}}$ and $F_{UL,\text{Low}}$ represent the band-specific base frequencies (covering 800, 900, 1800, 2100, and 2600~MHz bands), and $N_{\text{Offs},DL}$, $N_{\text{Offs},UL}$ denote standard channel offsets.
 
-Third, to visualize the physical distance between the UE and its serving base station on the \textit{Map Fragment} without requiring proprietary operator site databases, TeleQoS queries the Unwired Labs OpenCellID REST endpoint via an asynchronous HTTPS POST thread passing MCC, MNC, LAC/TAC, Cell ID, and PCI/PSC \cite{opencellid}. Once the serving tower coordinates are plotted, concentric range rings are rendered using the Timing Advance (TA) index. For GSM cells (3GPP TS 05.10 \cite{etsi_0510}), each TA step ($0$ to $63$) corresponds to $3.69~\mu\text{s}$, yielding a radial increment of approximately $550\text{ m}$ per step. For LTE cells, the maximum propagation radius $d_{TA}$ (in meters) is computed from the raw TA index $I_{TA}$ and the fundamental LTE time unit $T_s = 1/(15000 \times 2048)\text{ s}$ as \cite{3gpp_36213}:
+Third, to visualize the physical distance between the UE and its serving base station on the \textit{Map Fragment} without requiring proprietary operator site databases, TeleQoS queries the Unwired Labs OpenCellID Representational State Transfer (REST) endpoint via an asynchronous Hypertext Transfer Protocol Secure (HTTPS) POST thread passing Mobile Country Code (MCC), Mobile Network Code (MNC), LAC/TAC, Cell ID, and PCI/PSC \cite{opencellid}. Once the serving tower coordinates are plotted, concentric range rings are rendered using the Timing Advance index. For GSM cells (3GPP TS 05.10 \cite{etsi_0510}), each TA step ($0$ to $63$) corresponds to $3.69~\mu\text{s}$, yielding a radial increment of approximately $550\text{ m}$ per step. For LTE cells, the maximum propagation radius $d_{TA}$ (in meters) is computed from the raw TA index $I_{TA}$ and the fundamental LTE time unit $T_s = 1/(15000 \times 2048)\text{ s}$ as \cite{3gpp_36213}:
 \begin{equation}
     d_{TA} = \frac{c \cdot 16 \cdot I_{TA} \cdot T_s}{2}, \label{eq:dta}
 \end{equation}
-where $c = 3 \times 10^8\text{ m/s}$ is the speed of light, corresponding to a spatial resolution of approximately $78.12\text{ m}$ per TA unit. \texttt{MapCreatorLTE} recursively partitions $d_{TA}$ into translucent concentric \texttt{CircleOptions} overlays centered on the resolved OpenCellID coordinates, visually bounding the UE's true GPS marker within the outermost ring.
+where $c = 3 \times 10^8\text{ m/s}$ is the speed of light, giving a spatial resolution of approximately $78.12\text{ m}$ per TA unit via \eqref{eq:dta}. \texttt{MapCreatorLTE} recursively partitions $d_{TA}$ into translucent concentric \texttt{CircleOptions} overlays centered on the resolved OpenCellID coordinates, visually bounding the UE's true GPS marker within the outermost ring.
 
 \subsection{Spatial-Temporal Route Alignment and Diffing Formulation}
-Because vehicle velocities vary across repeated drive-test runs due to traffic signals and congestion, raw time-indexed telemetry logs cannot be compared directly sample-by-sample. Given a baseline trajectory $\mathcal{T}_A = \{(p_i, t_i, m_i)\}$ and a comparison trajectory $\mathcal{T}_B = \{(q_j, t_j, n_j)\}$, where $p_i, q_j$ are WGS-84 coordinates, $t_i, t_j$ are timestamps, and $m_i, n_j$ are radio metric vectors, the Route Diff Engine performs three deterministic steps:
+Because vehicle velocities vary across repeated drive-test runs due to traffic signals and congestion, raw time-indexed telemetry logs cannot be compared directly sample-by-sample. Given a baseline trajectory $\mathcal{T}_A = \{(p_i, t_i, m_i)\}$ and a comparison trajectory $\mathcal{T}_B = \{(q_j, t_j, n_j)\}$, where $p_i, q_j$ are World Geodetic System 1984 (WGS-84) coordinates, $t_i, t_j$ are timestamps, and $m_i, n_j$ are radio metric vectors, the Route Diff Engine performs three deterministic steps:
 \begin{enumerate}
     \item \textbf{Orthogonal Projection and Distance Binning:} Every GPS sample in $\mathcal{T}_A$ and $\mathcal{T}_B$ is orthogonally projected onto a common reference polyline $\Gamma$ of total length $L$, segmented into $K = \lceil L / \Delta d \rceil$ uniform spatial bins of length $\Delta d = 25\text{ m}$. Let $\mathcal{S}_A(k)$ and $\mathcal{S}_B(k)$ denote the sets of valid samples projected into bin $k \in \{1, \dots, K\}$.
-    \item \textbf{Per-Bin KPI Aggregation and Delta Evaluation:} For every bin $k$ where $|\mathcal{S}_A(k)| \ge 1$ and $|\mathcal{S}_B(k)| \ge 1$ (empty bins caused by transient GPS dropouts are linearly interpolated across adjacent populated bins up to $50\text{ m}$), the mean serving signal delta is evaluated as:
+    \item \textbf{Per-Bin KPI Aggregation and Delta Evaluation:} For every bin $k$ where $|\mathcal{S}_A(k)| \ge 1$ and $|\mathcal{S}_B(k)| \ge 1$ (empty bins caused by transient GPS dropouts are linearly interpolated across adjacent populated bins up to $50\text{ m}$), the mean serving signal delta is evaluated via \eqref{eq:drsrp}:
     \begin{equation}
-        \Delta_{\text{RSRP}}(k) = \frac{1}{|\mathcal{S}_B(k)|}\sum_{s \in \mathcal{S}_B(k)} \text{RSRP}(s) - \frac{1}{|\mathcal{S}_A(k)|}\sum_{s \in \mathcal{S}_A(k)} \text{RSRP}(s). \label{eq:drsrp}
+    \begin{aligned}
+        \Delta_{\text{RSRP}}(k) ={}& \frac{1}{|\mathcal{S}_B(k)|}\sum_{s \in \mathcal{S}_B(k)} \text{RSRP}(s) \\
+        &- \frac{1}{|\mathcal{S}_A(k)|}\sum_{s \in \mathcal{S}_A(k)} \text{RSRP}(s).
+    \end{aligned}
+    \label{eq:drsrp}
     \end{equation}
-    \item \textbf{Handover Pairing and Abnormal Release Classification:} Discrete handover events $h_A(c_1 \rightarrow c_2)$ and $h_B(c_1 \rightarrow c_2)$ sharing an identical ordered serving cell pair $(c_1, c_2)$ within a $500\text{ m}$ search window along $\Gamma$ are matched by cumulative route distance $d(\cdot)$, yielding the spatial handover boundary shift:
+    \item \textbf{Handover Pairing and Abnormal Release Classification:} Discrete handover events $h_A(c_1 \rightarrow c_2)$ and $h_B(c_1 \rightarrow c_2)$ sharing an identical ordered serving cell pair $(c_1, c_2)$ within a $500\text{ m}$ search window along $\Gamma$ are matched by cumulative route distance $d(\cdot)$, yielding the spatial handover boundary shift in \eqref{eq:dho}:
     \begin{equation}
         \Delta d_{\text{HO}} = |d(h_B) - d(h_A)|. \label{eq:dho}
     \end{equation}
@@ -320,7 +324,7 @@ Because vehicle velocities vary across repeated drive-test runs due to traffic s
 \end{enumerate}
 
 \subsection{Serverless Cloud Automation and Incident Dispatch}
-User lifecycle events are automated through Node.js Cloud Functions deployed to Google Cloud \cite{firebase_docs}. When a subscriber creates an account, the \texttt{newUserSignup} trigger provisions a Firestore document in the \texttt{Users} collection tagged with \texttt{type: CLIENT} and dispatches an automated welcome notification via SMTP transport (Nodemailer), while \texttt{newDeleted} audits account removals. When a subscriber submits an incident via \texttt{ReportActivity}, a Firestore Query Snapshot dynamically populates verified operator NPA engineering addresses (\texttt{whereEqualTo("type", "PROVIDER")}). \texttt{EmailHandler} serializes the subscriber's profile, street address, issue onset date, narrative description, and complete per-SIM 3GPP telemetry snapshot into a structured HTML payload launched via \texttt{Intent.ACTION\_SEND}.
+User lifecycle events are automated through Node.js Cloud Functions deployed to Google Cloud \cite{firebase_docs}. When a subscriber creates an account, the \texttt{newUserSignup} trigger provisions a Firestore document in the \texttt{Users} collection tagged with \texttt{type: CLIENT} and dispatches an automated welcome notification via Simple Mail Transfer Protocol (SMTP) transport (Nodemailer), while \texttt{newDeleted} audits account removals. When a subscriber submits an incident via \texttt{ReportActivity}, a Firestore Query Snapshot dynamically populates verified operator NPA engineering addresses (\texttt{whereEqualTo("type", "PROVIDER")}). \texttt{EmailHandler} serializes the subscriber's profile, street address, issue onset date, narrative description, and complete per-SIM 3GPP telemetry snapshot into a structured HTML payload launched via \texttt{Intent.ACTION\_SEND}.
 
 \section{Experimental Validation and Case Studies}
 \label{sec:eval}
@@ -333,6 +337,7 @@ Because Android Studio virtual emulators rely on host Wi-Fi bridges and cannot s
 \caption{Multi-Device Field Testbed and Telemetry Validation}
 \label{tab:devices}
 \scriptsize
+\setlength{\tabcolsep}{4pt}
 \begin{tabularx}{\columnwidth}{l c c >{\raggedright\arraybackslash}X}
 \toprule
 \textbf{Device Model} & \textbf{Android (API)} & \textbf{SIM Config} & \textbf{Validated Capabilities} \\
@@ -354,18 +359,18 @@ To evaluate the diagnostic utility of the Cross-Route Comparative Console, two d
 \centering
 \begin{tikzpicture}
 \begin{axis}[
-    width=0.98\columnwidth,
-    height=4.3cm,
+    width=0.90\columnwidth,
+    height=3.6cm,
     xmin=0, xmax=5.0,
     ymin=-122, ymax=-62,
     xtick={0,1,2,3,4,5},
     ytick={-120,-110,-100,-90,-80,-70},
-    ylabel={\scriptsize Serving RSRP (dBm)},
+    ylabel={\footnotesize Serving RSRP (dBm)},
     xticklabels={},
-    title={\scriptsize\textbf{Spatially Aligned Cross-Route Comparison ($5.0\text{ km}$ Urban Route)}},
+    title={\footnotesize\textbf{Spatially Aligned Cross-Route Comparison ($5.0\text{ km}$ Urban Route)}},
     grid=both,
     grid style={dashed, gray!30},
-    tick label style={font=\scriptsize},
+    tick label style={font=\footnotesize},
     legend style={at={(0.02,0.97)}, anchor=north west, font=\tiny, legend columns=2, fill=white, fill opacity=0.9, draw=slate!50}
 ]
 % Session A (Baseline)
@@ -405,17 +410,17 @@ To evaluate the diagnostic utility of the Cross-Route Comparative Console, two d
 
 \begin{tikzpicture}
 \begin{axis}[
-    width=0.98\columnwidth,
-    height=3.0cm,
+    width=0.90\columnwidth,
+    height=2.5cm,
     xmin=0, xmax=5.0,
     ymin=-15, ymax=6,
     xtick={0,1,2,3,4,5},
     ytick={-10,-5,0,5},
-    xlabel={\scriptsize Aligned Route Distance from Origin (km)},
-    ylabel={\scriptsize $\Delta_{\text{RSRP}}$ (dB)},
+    xlabel={\footnotesize Aligned Route Distance from Origin (km)},
+    ylabel={\footnotesize RSRP Difference (dB)},
     grid=both,
     grid style={dashed, gray!30},
-    tick label style={font=\scriptsize},
+    tick label style={font=\footnotesize},
     legend style={at={(0.02,0.12)}, anchor=south west, font=\tiny, legend columns=2, fill=white, fill opacity=0.9, draw=slate!50}
 ]
 \addplot[color=slate, thick, fill=accentred!22] coordinates {
@@ -446,6 +451,7 @@ Across all $K=200$ spatial bins of the $5.0\text{ km}$ corridor, Session B exhib
 \caption{Quantitative Cross-Route Comparison ($5.0\text{ km}$ Urban Corridor, $K=200$ Bins)}
 \label{tab:corridor}
 \scriptsize
+\setlength{\tabcolsep}{3.5pt}
 \begin{tabularx}{\columnwidth}{>{\raggedright\arraybackslash}X c c c}
 \toprule
 \textbf{Diagnostic Metric} & \textbf{Session A} & \textbf{Session B} & \textbf{Delta / Shift} \\
@@ -483,51 +489,51 @@ Table~\ref{tab:rq} synthesizes how the empirical findings and system validation 
 \label{sec:conc}
 This paper presented TeleQoS, an integrated dual-role Android and cloud telemetry platform that bridges the operational divide between end-user mobile experience reporting and professional RAN drive-test diagnostics. By uniting a dual-SIM 3GPP parameter monitor, OpenCellID tower triangulation, and automated SLA incident reporting with configurable active-passive drive-test campaigns, live breadcrumb visualization, and cross-route comparative diffing, TeleQoS empowers subscribers to substantiate service complaints while providing NPA engineers with immediate, actionable spatial-temporal root-cause insights.
 
-Two limitations of the present study define clear avenues for future work: first, the subscriber survey ($N=50$) relied on a convenience sample skewed toward younger adults (64\% aged 18--25), warranting broader demographic stratification; second, field validation focused on LTE/UMTS urban corridors and controlled workflow comparisons rather than live operator trouble-ticket turnaround trials. Future enhancements will therefore address three extensions: (1) incorporating full 5G NR Standalone (SA) and Non-Standalone (EN-DC) dual-bearer KPI decomposition (SS-RSRP, SS-RSRQ, SS-SINR), (2) integrating direct REST webhook connectors to enterprise telecom ticketing systems (e.g., Jira Service Management and ServiceNow) with automated NLP-based symptom tagging, and (3) applying machine learning anomaly detection across historical route repositories to proactively predict cell congestion and handover failures prior to subscriber complaints.
+Two limitations of the present study define clear avenues for future work: first, the subscriber survey ($N=50$) relied on a convenience sample skewed toward younger adults (64\% aged 18--25), warranting broader demographic stratification; second, field validation focused on LTE/UMTS urban corridors and controlled workflow comparisons rather than live operator trouble-ticket turnaround trials. Future enhancements will therefore address three extensions: (1) incorporating full 5G NR Standalone (SA) and Non-Standalone (NSA) EN-DC dual-bearer KPI decomposition (Synchronization Signal RSRP [SS-RSRP], SS-RSRQ, and SS-SINR), (2) integrating direct REST webhook connectors to enterprise telecom ticketing systems (e.g., Jira Service Management and ServiceNow) with automated Natural Language Processing (NLP)-based symptom tagging, and (3) applying machine learning anomaly detection across historical route repositories to proactively predict cell congestion and handover failures prior to subscriber complaints.
 
 \begin{thebibliography}{10}
 
 \bibitem{trentea2022}
-D.~Trentea and P.~Vieru, ``Android Application for Monitoring and Reporting the End-User Experience in a Mobile Network,'' B.Sc. Thesis, Dept. of Computers and Information Technology, Politehnica University of Timi\c{s}oara, Timi\c{s}oara, Romania, June 2022.
+D.~Trentea and P.~Vieru, ``Android application for monitoring and reporting the end-user experience in a mobile network,'' B.Sc. thesis, Dept. of Computers and Information Technology, Politehnica University of Timi\c{s}oara, Timi\c{s}oara, Romania, June 2022.
 
 \bibitem{acma2018}
 Australian Communications and Media Authority (ACMA), ``Telecommunications (Consumer Complaints Handling) Industry Standard 2018,'' Federal Register of Legislation, Canberra, Australia, 2018.
 
 \bibitem{android_telephony}
-Google Developers, ``Android Telephony Package and CellInfo API Reference,'' Android SDK Documentation, 2022. [Online]. Available: \url{https://developer.android.com/reference/android/telephony/package-summary}
+Google Developers, ``Android telephony package and CellInfo API reference,'' Android SDK Documentation, 2022. [Online]. Available: \url{https://developer.android.com/reference/android/telephony/package-summary}
 
 \bibitem{nikravesh2015}
-A.~Nikravesh, H.~Yao, S.~Xu, D.~Choffnes, and Z.~M. Mao, ``Mobilyzer: An Open Platform for Controllable Mobile Network Measurements,'' in \emph{Proc. 13th Annu. Int. Conf. Mobile Systems, Applications, and Services (MobiSys)}, Florence, Italy, May 2015, pp. 389--404.
+A.~Nikravesh, H.~Yao, S.~Xu, D.~Choffnes, and Z.~M. Mao, ``Mobilyzer: An open platform for controllable mobile network measurements,'' in \emph{Proc. 13th Annu. Int. Conf. Mobile Systems, Applications, and Services (MobiSys)}, Florence, Italy, May 2015, pp. 389--404.
 
 \bibitem{faggiani2014}
-A.~Faggiani, E.~Gregori, L.~Lenzini, V.~Luconi, and A.~Vecchio, ``Smartphone-Based Crowdsourcing for Network Monitoring: Opportunities, Challenges, and a Case Study,'' \emph{IEEE Commun. Mag.}, vol. 52, no. 1, pp. 106--113, Jan. 2014.
+A.~Faggiani, E.~Gregori, L.~Lenzini, V.~Luconi, and A.~Vecchio, ``Smartphone-based crowdsourcing for network monitoring: Opportunities, challenges, and a case study,'' \emph{IEEE Commun. Mag.}, vol. 52, no. 1, pp. 106--113, Jan. 2014.
 
 \bibitem{3gpp_mdt}
 3GPP, ``Universal Mobile Telecommunications System (UMTS) and LTE; Radio measurement collection for Minimization of Drive Tests (MDT); Overall description; Stage 2,'' 3GPP Technical Specification TS 37.320, Rel. 16, 2020.
 
 \bibitem{johansson2013}
-J.~Johansson, W.~A. Hapsari, S.~Kelley, and G.~Bodog, ``Minimization of Drive Tests in 3GPP Release 11,'' \emph{IEEE Commun. Mag.}, vol. 50, no. 11, pp. 36--43, Nov. 2012.
+J.~Johansson, W.~A. Hapsari, S.~Kelley, and G.~Bodog, ``Minimization of drive tests in 3GPP Release 11,'' \emph{IEEE Commun. Mag.}, vol. 50, no. 11, pp. 36--43, Nov. 2012.
+
+\bibitem{firebase_docs}
+Google Firebase, ``Cloud Firestore, Authentication, and serverless Cloud Functions documentation,'' Google Cloud Platform, 2022. [Online]. Available: \url{https://firebase.google.com/docs}
+
+\bibitem{android_jetpack}
+Android Developers, ``Guide to app architecture: LiveData and ViewModel overview,'' Android Jetpack Documentation, 2022. [Online]. Available: \url{https://developer.android.com/topic/libraries/architecture/livedata}
+
+\bibitem{google_maps}
+Google Maps Platform, ``Maps SDK for Android, Geocoding API, and Geolocation API overview,'' 2022. [Online]. Available: \url{https://developers.google.com/maps/documentation}
 
 \bibitem{3gpp_36101}
 3GPP, ``Evolved Universal Terrestrial Radio Access (E-UTRA); User Equipment (UE) radio transmission and reception,'' 3GPP Technical Specification TS 36.101, Rel. 17, 2022.
 
-\bibitem{3gpp_36213}
-3GPP, ``Evolved Universal Terrestrial Radio Access (E-UTRA); Physical layer procedures,'' 3GPP Technical Specification TS 36.213, 2022.
+\bibitem{opencellid}
+Unwired Labs, ``OpenCellID crowdsourced cell tower geolocation API documentation,'' 2022. [Online]. Available: \url{https://wiki.opencellid.org/wiki/API}
 
 \bibitem{etsi_0510}
 ETSI, ``Digital cellular telecommunications system (Phase 2+); Radio subsystem synchronization (3GPP TS 05.10),'' European Telecommunications Standards Institute, 2011.
 
-\bibitem{firebase_docs}
-Google Firebase, ``Cloud Firestore, Authentication, and Serverless Cloud Functions Documentation,'' Google Cloud Platform, 2022. [Online]. Available: \url{https://firebase.google.com/docs}
-
-\bibitem{google_maps}
-Google Maps Platform, ``Maps SDK for Android, Geocoding API, and Geolocation API Overview,'' 2022. [Online]. Available: \url{https://developers.google.com/maps/documentation}
-
-\bibitem{opencellid}
-Unwired Labs, ``OpenCellID Crowdsourced Cell Tower Geolocation API Documentation,'' 2022. [Online]. Available: \url{https://wiki.opencellid.org/wiki/API}
-
-\bibitem{android_jetpack}
-Android Developers, ``Guide to App Architecture: LiveData and ViewModel Overview,'' Android Jetpack Documentation, 2022. [Online]. Available: \url{https://developer.android.com/topic/libraries/architecture/livedata}
+\bibitem{3gpp_36213}
+3GPP, ``Evolved Universal Terrestrial Radio Access (E-UTRA); Physical layer procedures,'' 3GPP Technical Specification TS 36.213, 2022.
 
 \end{thebibliography}
 
